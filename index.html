@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent-Teacher Conversation Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .section {
+            padding: 30px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .section:last-child {
+            border-bottom: none;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .simulation-steps {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .step {
+            flex: 1;
+            min-width: 200px;
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .step-desc {
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+        
+        .email-box {
+            background: #f9fafb;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .email-header {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .email-subject {
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+        
+        .email-from {
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+        
+        .email-body {
+            color: #374151;
+            line-height: 1.8;
+        }
+        
+        .goal-box {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+        
+        .goal-box strong {
+            font-size: 1.15em;
+            display: block;
+            margin-bottom: 12px;
+        }
+        
+        .goal-box ul {
+            margin: 10px 0 0 20px;
+        }
+        
+        .goal-box li {
+            margin: 8px 0;
+        }
+        
+        .competency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .competency-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .competency-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .competency-number {
+            background: rgba(255, 255, 255, 0.2);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1em;
+            flex-shrink: 0;
+        }
+        
+        .competency-body {
+            padding: 15px;
+            font-size: 0.9em;
+            color: #374151;
+            line-height: 1.5;
+        }
+        
+        .student-profile {
+            margin: 20px 0;
+        }
+        
+        .student-name {
+            font-size: 2em;
+            color: #2563eb;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+        
+        table th {
+            background: #6b7280;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        table tr:nth-child(even) {
+            background: #f9fafb;
+        }
+        
+        .subject-header {
+            background: #e97451 !important;
+            color: white !important;
+            font-weight: bold;
+            text-align: center !important;
+        }
+        
+        .highlight-blue {
+            color: #2563eb;
+            font-weight: 600;
+        }
+        
+        .highlight-red {
+            color: #dc2626;
+            font-weight: 600;
+        }
+        
+        .options-table th {
+            background: #fde4dd;
+            color: #1f2937;
+            text-align: center;
+            font-size: 1em;
+            padding: 15px;
+        }
+        
+        .option-label {
+            background: #fde4dd;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .elective-section {
+            background: #fffbeb;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .postsec-header {
+            background: #e97451 !important;
+        }
+        
+        .alert-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .alert-box strong {
+            color: #92400e;
+        }
+        
+        .info-box {
+            background: #dbeafe;
+            border-left: 4px solid #2563eb;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .call-to-action {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+        
+        .call-to-action strong {
+            font-size: 1.25em;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        ul {
+            margin: 15px 0 15px 30px;
+        }
+        
+        ul li {
+            margin: 8px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .simulation-steps {
+                flex-direction: column;
+            }
+            
+            .step {
+                min-width: 100%;
+            }
+            
+            table {
+                font-size: 0.85em;
+            }
+            
+            table th, table td {
+                padding: 8px;
+            }
+            
+            .competency-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎓 AI Parent-Teacher Conversation Simulator</h1>
+            <p>S3 Subject Allocation Consultation Practice</p>
+        </div>
+
+        <!-- Simulation Structure -->
+        <div class="section">
+            <h2 class="section-title">Simulation Structure</h2>
+            <div class="simulation-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Meeting with AI Parent</div>
+                    <div class="step-desc">Navigate a realistic parent consultation</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Guided Reflection</div>
+                    <div class="step-desc">Analyze your communication approach</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Receive Feedback</div>
+                    <div class="step-desc">Get assessment on 5 Core Competencies</div>
+                </div>
+            </div>
+
+            <div class="goal-box">
+                <strong>Your Goal:</strong> Build a collaborative partnership with Mrs. Chen that helps her understand the FSBB system, see strategic combinations over "all G3", recognize creative careers as legitimate pathways, and leave with a concrete action plan.
+            </div>
+        </div>
+
+        <!-- Scenario Background -->
+        <div class="section">
+            <h2 class="section-title">📋 Your Role & Context</h2>
+            <p><strong>You are:</strong> Chen Xinyi's Form Teacher</p>
+            <p><strong>Student:</strong> Xinyi is a Secondary 2 student in the subject allocation process for Secondary 3</p>
+            <p><strong>Timing:</strong> Near the end of the year. Parents are using the MOE online portal to rank subject choices.</p>
+            
+            <div class="alert-box">
+                <strong>⚠️ This morning, you received this email from Xinyi's mother:</strong>
+            </div>
+
+            <div class="email-box">
+                <div class="email-header">
+                    <div class="email-subject">Subject: Confused about subject allocation portal - Need help</div>
+                    <div class="email-from">From: Mrs. Linda Chen (Xinyi's mother)</div>
+                </div>
+                <div class="email-body">
+                    <p>Dear Teacher,</p>
+                    <p>Good morning. I tried to use the subject portal last night to choose Xinyi's subjects for Sec 3 but I'm very confused.</p>
+                    <p>I want Xinyi to take all her subjects at More Demanding Level (the briefing said we should aim for MDL right?) but when I go to rank Math, only Math G2 appears. Math G3 is not there at all.</p>
+                    <p>My friend's daughter is also Sec 2 and she can see more G3 options in her portal. Is there something wrong with Xinyi's account?</p>
+                    <p>I'm worried I will choose the wrong things and affect Xinyi's future. Can we meet to discuss?</p>
+                    <p>Thank you.</p>
+                    <p><em>Mrs. Linda Chen</em></p>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>📅 Meeting Scheduled:</strong> You've arranged a consultation meeting with Mrs. Chen after school today.
+            </div>
+
+
+        </div>
+
+        <!-- Student Profile -->
+        <div class="section">
+            <h2 class="section-title">Student Profile: Xinyi Chen</h2>
+            
+            <div class="student-profile">
+                <div class="student-name">Xinyi Chen</div>
+                
+                <!-- Current Status Table -->
+                <table>
+                    <thead>
+                        <tr>
+                            <th colspan="3">Examinable Subjects offered in S2</th>
+                            <th>S2 PERFORMANCE</th>
+                            <th>INTERESTS</th>
+                            <th>ASPIRATIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong class="highlight-blue">EL</strong></td>
+                            <td>G2</td>
+                            <td></td>
+                            <td rowspan="5">
+                                <ul>
+                                    <li>Failed FCE</li>
+                                    <li>Eligible to offer EL, MA, MTL, SCI and Hum at MDL</li>
+                                    <li>Scored above 75% for D&T and Art</li>
+                                </ul>
+                            </td>
+                            <td rowspan="5">
+                                <ul>
+                                    <li>Loves Music and Art, plays electric guitar</li>
+                                    <li>Talkative in nature</li>
+                                </ul>
+                            </td>
+                            <td rowspan="5">
+                                <ul>
+                                    <li>Aspires to go to Polytechnic Media Courses</li>
+                                    <li>Dreams of becoming a DJ</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong class="highlight-blue">MA</strong></td>
+                            <td>G1</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><strong class="highlight-blue">MTL</strong></td>
+                            <td>G2</td>
+                            <td><strong class="highlight-blue">Art</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong class="highlight-blue">SCI</strong></td>
+                            <td>G2</td>
+                            <td><strong class="highlight-blue">D&T</strong></td>
+                        </tr>
+                        <tr>
+                            <td>HUM</td>
+                            <td>G1</td>
+                            <td><strong class="highlight-red">FCE</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Subject Combinations -->
+                <table class="options-table">
+                    <thead>
+                        <tr>
+                            <th colspan="4" class="subject-header">Possible Subject Combinations at Sec 3</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="2" class="option-label">
+                                <strong>OPTION 1:</strong><br>
+                                Offering <span class="highlight-blue">6-subject combination</span>
+                            </td>
+                            <td colspan="2" class="option-label">
+                                <strong>OPTION 2:</strong><br>
+                                Offering <span class="highlight-blue">6-subject combination at MDL</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong class="highlight-blue">EL</strong></td>
+                            <td><span class="highlight-blue">G3</span></td>
+                            <td><strong class="highlight-blue">EL</strong></td>
+                            <td><span class="highlight-blue">G3</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong class="highlight-blue">MA</strong></td>
+                            <td>G1</td>
+                            <td><strong class="highlight-blue">MA</strong></td>
+                            <td><span class="highlight-blue">G2</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong class="highlight-blue">MTL</strong></td>
+                            <td>G2</td>
+                            <td><strong class="highlight-blue">MTL</strong></td>
+                            <td><span class="highlight-blue">G2/G3</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong class="highlight-blue">HUM</strong></td>
+                            <td>G1</td>
+                            <td><strong class="highlight-blue">HUM (SS, Lit)</strong></td>
+                            <td><span class="highlight-blue">G2</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong class="highlight-blue">Computing</strong></td>
+                            <td>G1</td>
+                            <td><strong class="highlight-blue">Sc (Chem, Phy)</strong></td>
+                            <td><span class="highlight-blue">G2/G3</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong class="highlight-blue">Sc (Chem, Phy)</strong></td>
+                            <td><span class="highlight-blue">G2/G3</span></td>
+                            <td colspan="2" class="elective-section"><strong>CHOOSE 1 OF THE FOLLOWING ELECTIVES</strong></td>
+                        </tr>
+                        <tr>
+                            <td rowspan="2"><strong>Elective Subjects</strong></td>
+                            <td rowspan="2">NIL</td>
+                            <td colspan="2">
+                                <strong class="highlight-blue">1. Art G2/G3</strong><br>
+                                <strong class="highlight-blue">2. D&T G2/G3</strong><br>
+                                <strong class="highlight-blue">3. Computing G1/G2/G3</strong>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Post-Secondary Options -->
+                <table>
+                    <thead>
+                        <tr>
+                            <th colspan="4" class="postsec-header">Post-secondary Options</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1.</td>
+                            <td colspan="3">Higher Nitec (3-year): 4G1</td>
+                        </tr>
+                        <tr>
+                            <td>2.</td>
+                            <td colspan="3"><strong class="highlight-blue">Higher Nitec (2-year)</strong>: ELMAB3 at G2</td>
+                        </tr>
+                        <tr>
+                            <td>3.</td>
+                            <td colspan="3"><strong class="highlight-blue">PFP</strong>: 5G2</td>
+                        </tr>
+                        <tr>
+                            <td>4.</td>
+                            <td colspan="3"><strong class="highlight-blue">Poly Year 1</strong>: 4G3+ 1G2</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        
+        </div>
+
+        <!-- How You'll Be Evaluated -->
+        <div class="section">
+            <h2 class="section-title">You'll Receive Feedback On</h2>
+            
+            <p style="margin-bottom: 20px;">After the simulation, you'll get feedback on these five communication competencies:</p>
+
+            <div class="competency-grid">
+                <div class="competency-card">
+                    <div class="competency-header">
+                        <div class="competency-number">1</div>
+                        <div>Relationship & Respect</div>
+                    </div>
+                    <div class="competency-body">
+                        Partnership language, avoiding jargon, treating concerns as legitimate
+                    </div>
+                </div>
+                <div class="competency-card">
+                    <div class="competency-header">
+                        <div class="competency-number">2</div>
+                        <div>Empathic Listening</div>
+                    </div>
+                    <div class="competency-body">
+                        Acknowledging emotions, paraphrasing, hearing parent before solving
+                    </div>
+                </div>
+                <div class="competency-card">
+                    <div class="competency-header">
+                        <div class="competency-number">3</div>
+                        <div>Clarity & Shared Understanding</div>
+                    </div>
+                    <div class="competency-body">
+                        Specific examples, comprehension checks, plain language explanations
+                    </div>
+                </div>
+                <div class="competency-card">
+                    <div class="competency-header">
+                        <div class="competency-number">4</div>
+                        <div>Boundaries & De-escalation</div>
+                    </div>
+                    <div class="competency-body">
+                        Staying calm, stabilizing language, non-defensive responses
+                    </div>
+                </div>
+                <div class="competency-card">
+                    <div class="competency-header">
+                        <div class="competency-number">5</div>
+                        <div>Collaborative Planning</div>
+                    </div>
+                    <div class="competency-body">
+                        Co-creating action steps, clear timelines, explicit follow-up
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="section">
+            <div class="call-to-action">
+                <strong>When you're ready, start the simulation by talking to Mrs. Chen in the chat.</strong>
+                <p>Your goal is to help Mrs. Chen understand the FSBB system, address her concerns about Xinyi's subject choices, and build a collaborative partnership.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
